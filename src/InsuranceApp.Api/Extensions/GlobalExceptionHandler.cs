@@ -1,6 +1,8 @@
 using InsuranceApp.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace InsuranceApp.Api.Extensions;
 
@@ -13,6 +15,10 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
         var (status, title) = exception switch
         {
             DomainException => (StatusCodes.Status400BadRequest, "Business rule violation"),
+            // Two requests raced past the duplicate check; the unique index caught the second one.
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
+                => (StatusCodes.Status409Conflict, "Duplicate value"),
+            BadHttpRequestException bad => (bad.StatusCode, "Bad request"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
         };
 
@@ -28,8 +34,8 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             {
                 Status = status,
                 Title = title,
-                // Never leak internal details on 500.
-                Detail = status >= 500 ? null : exception.Message
+                // Never leak internal details: database errors and 500s get no message.
+                Detail = status >= 500 || exception is DbUpdateException ? null : exception.Message
             }
         });
     }

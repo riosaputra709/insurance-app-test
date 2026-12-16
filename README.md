@@ -80,6 +80,15 @@ New accounts from `POST /api/auth/register` get the `User` role.
 | 2 | POST | `/api/auth/login` | Public | 200 | 400, 401, 429 |
 | 3 | POST | `/api/auth/refresh` | Refresh token | 200 | 400, 401, 429 |
 | 4 | POST | `/api/auth/logout` | Access token | 204 | 400, 401 |
+| 5 | POST | `/api/applications` | Access token | 201 | 400, 401, 409 |
+| 6 | GET | `/api/applications` | Access token | 200 | 400, 401 |
+| 7 | GET | `/api/applications/{id}` | Access token | 200 | 401, 404 |
+| 8 | PUT | `/api/applications/{id}` | Access token | 200 | 400, 401, 404, 409 |
+| 9 | DELETE | `/api/applications/{id}` | Access token | 204 | 401, 404 |
+
+`GET /api/applications` query parameters: `page` (default 1), `pageSize` (1–100, default 10),
+`status` (`Submitted`, `Underwriting`, `Approved`, `Rejected`), `sort` (`createdAt desc` default, or `createdAt asc`).
+Response: `{ "data": [...], "page": 1, "pageSize": 10, "totalCount": 25, "totalPages": 3 }`.
 
 All errors use RFC 7807 ProblemDetails. Validation errors have an `errors` object keyed by field name.
 
@@ -129,5 +138,9 @@ The specification leaves some points open. These are the choices made here:
 - **Passwords:** PBKDF2-HMAC-SHA512, 100,000 iterations, random salt (ASP.NET Core Identity hasher). bcrypt was not used because it ignores bytes after 72, and the policy allows 128 characters.
 - **Login errors:** unknown user and wrong password return the same 401 message, and an unknown user still costs one full hash check, so timing does not reveal valid usernames.
 - **Brute-force protection:** register and refresh use a fixed-window rate limit per IP. Login counts failed attempts per IP and returns 429 after the limit. The counter is in memory; with several API instances it should move to Redis.
+- **Application IDs:** a value that is not a UUID (for example `/api/applications/999`) does not match the route and returns 404.
+- **Update order:** a missing application returns 404 before the body is validated. Invalid data or an invalid status change returns 400 and changes nothing.
+- **Duplicate application numbers:** checked before saving (409). The unique index also catches two requests that race; that case also returns 409.
+- **Paging:** rows with the same `created_at` are ordered by `id`, so pages never overlap.
 - **Usernames:** unique without regard to case, through a `normalized_username` column with a unique index.
 - **Images:** stored as `bytea` in PostgreSQL, as the specification requires.
