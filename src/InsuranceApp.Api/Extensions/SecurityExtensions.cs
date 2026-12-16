@@ -30,6 +30,9 @@ public static class SecurityExtensions
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(o.SigningKey)),
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                    // Only access tokens. Refresh tokens are opaque and fail anyway, but this also
+                    // blocks any other JWT signed with the same key.
+                    ValidTypes = [JwtTokenService.AccessTokenType],
                     ValidateLifetime = true,
                     ClockSkew = TimeSpan.FromSeconds(30),
                     NameClaimType = "unique_name",
@@ -49,6 +52,15 @@ public static class SecurityExtensions
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = async (ctx, ct) =>
+            {
+                var problems = ctx.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+                await problems.WriteAsync(new ProblemDetailsContext
+                {
+                    HttpContext = ctx.HttpContext,
+                    ProblemDetails = { Status = StatusCodes.Status429TooManyRequests, Detail = "Too many requests. Try again later." }
+                });
+            };
             options.AddPolicy(AuthRateLimitPolicy, http =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     http.Connection.RemoteIpAddress?.ToString() ?? "unknown",

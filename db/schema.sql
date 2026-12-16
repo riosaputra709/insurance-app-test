@@ -128,5 +128,13 @@ BEGIN
     VALUES ('20261216023036_InitialCreate', '9.0.23');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "migration_id" = '20261216024558_RefreshTokenConcurrency') THEN
+    INSERT INTO "__EFMigrationsHistory" (migration_id, product_version)
+    VALUES ('20261216024558_RefreshTokenConcurrency', '9.0.23');
+    END IF;
+END $EF$;
 COMMIT;
 

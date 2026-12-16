@@ -1,9 +1,10 @@
+using InsuranceApp.Application.Abstractions;
 using InsuranceApp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsuranceApp.Infrastructure.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
 {
     public DbSet<InsuranceApplication> Applications => Set<InsuranceApplication>();
     public DbSet<ApplicationImage> ApplicationImages => Set<ApplicationImage>();

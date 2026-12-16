@@ -3,7 +3,7 @@ using InsuranceApp.Application;
 using InsuranceApp.Infrastructure;
 using InsuranceApp.Infrastructure.Persistence;
 using InsuranceApp.Infrastructure.Security;
-using Microsoft.EntityFrameworkCore;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -18,7 +18,8 @@ builder.Services
     .AddAuthRateLimiting(builder.Configuration)
     .AddSwaggerDocs();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
@@ -28,11 +29,7 @@ var app = builder.Build();
 // Validate JWT settings before any other startup work (fail fast on a missing or short key).
 _ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
 
-if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
-{
-    using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
-}
+await DatabaseInitializer.InitializeAsync(app.Services);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

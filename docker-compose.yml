@@ -25,6 +25,8 @@ services:
       ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Jwt__SigningKey: ${JWT_SIGNING_KEY}
       Database__MigrateOnStartup: "true"
+      Seed__AdminUsername: ${ADMIN_USERNAME:-}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-}
     ports:
       - "${API_PORT:-8080}:8080"
 

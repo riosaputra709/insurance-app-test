@@ -48,6 +48,8 @@ Change settings in `.env` and restart the containers. No image rebuild is needed
    ```powershell
    dotnet user-secrets --project src/InsuranceApp.Api set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=insurance;Username=insurance;Password=<your-password>"
    dotnet user-secrets --project src/InsuranceApp.Api set "Jwt:SigningKey" "<random secret, at least 32 characters>"
+   dotnet user-secrets --project src/InsuranceApp.Api set "Seed:AdminUsername" "admin"
+   dotnet user-secrets --project src/InsuranceApp.Api set "Seed:AdminPassword" "<admin password>"
    ```
 
 3. Run the API:
@@ -58,6 +60,29 @@ Change settings in `.env` and restart the containers. No image rebuild is needed
 
    Swagger: http://localhost:5041/swagger
 
+## Reviewer login
+
+On first start the API creates an admin account from `Seed:AdminUsername` and `Seed:AdminPassword`
+(`ADMIN_USERNAME` / `ADMIN_PASSWORD` in `.env`). Nothing is created when they are empty.
+
+1. Open Swagger and call `POST /api/auth/login` with the admin credentials.
+2. Copy `accessToken` from the response.
+3. Click **Authorize** and paste the token.
+4. When it expires (15 minutes), call `POST /api/auth/refresh` with the `refreshToken`.
+
+New accounts from `POST /api/auth/register` get the `User` role.
+
+## API endpoints
+
+| No. | Method | Endpoint | Access | Success | Errors |
+|-----|--------|----------|--------|---------|--------|
+| 1 | POST | `/api/auth/register` | Public | 201 | 400, 409, 429 |
+| 2 | POST | `/api/auth/login` | Public | 200 | 400, 401, 429 |
+| 3 | POST | `/api/auth/refresh` | Refresh token | 200 | 400, 401, 429 |
+| 4 | POST | `/api/auth/logout` | Access token | 204 | 400, 401 |
+
+All errors use RFC 7807 ProblemDetails. Validation errors have an `errors` object keyed by field name.
+
 ## Configuration
 
 | Key | Environment variable | Default | Notes |
@@ -67,7 +92,10 @@ Change settings in `.env` and restart the containers. No image rebuild is needed
 | `Jwt:Issuer` / `Jwt:Audience` | `Jwt__Issuer` / `Jwt__Audience` | `InsuranceApp` / `InsuranceApp.Clients` | |
 | `Jwt:AccessTokenMinutes` | `Jwt__AccessTokenMinutes` | 15 | |
 | `Jwt:RefreshTokenDays` | `Jwt__RefreshTokenDays` | 7 | |
-| `RateLimiting:Auth:PermitLimit` | `RateLimiting__Auth__PermitLimit` | 5 | Requests per IP per window on auth endpoints |
+| `RateLimiting:Auth:PermitLimit` | `RateLimiting__Auth__PermitLimit` | 5 | Register and refresh requests per IP per minute |
+| `Security:LoginProtection:MaxFailedAttempts` | `Security__LoginProtection__MaxFailedAttempts` | 5 | Failed logins per IP before HTTP 429 |
+| `Security:LoginProtection:WindowSeconds` | `Security__LoginProtection__WindowSeconds` | 900 | |
+| `Seed:AdminUsername` / `Seed:AdminPassword` | `Seed__AdminUsername` / `Seed__AdminPassword` | empty | Admin account created on first start |
 | `Database:MigrateOnStartup` | `Database__MigrateOnStartup` | false (true in Development/Staging) | |
 | `Swagger:Enabled` | `Swagger__Enabled` | false (true in Development/Staging) | |
 
@@ -94,6 +122,12 @@ Integration tests need Docker running (Testcontainers starts PostgreSQL).
 The specification leaves some points open. These are the choices made here:
 
 - **Status transitions:** `Submitted -> Underwriting | Rejected`, `Underwriting -> Approved | Rejected`. `Approved` and `Rejected` are final. Any other change returns HTTP 400.
-- **Refresh tokens:** opaque random values. Only a SHA-256 hash is stored. Each use rotates the token. Reuse of a rotated token revokes all tokens of that user.
+- **Refresh tokens:** opaque random values (512 bits). Only a SHA-256 hash is stored. Each use rotates the token. Reuse of a rotated token revokes all tokens of that user. Two parallel refreshes of one token cannot both succeed (optimistic concurrency on `xmin`).
+- **`/api/auth/refresh` needs no access token.** The endpoint table lists it as "Access token", but a client refreshes because its access token has expired. The refresh token itself is the credential.
+- **`/api/auth/logout` needs an access token** and revokes the refresh token only when it belongs to the caller. It always returns 204 (idempotent).
+- **Access tokens:** JWT, HMAC-SHA256, `typ: at+jwt`. Issuer, audience, signature, lifetime, algorithm and type are all validated, so a refresh token or another JWT is refused.
+- **Passwords:** PBKDF2-HMAC-SHA512, 100,000 iterations, random salt (ASP.NET Core Identity hasher). bcrypt was not used because it ignores bytes after 72, and the policy allows 128 characters.
+- **Login errors:** unknown user and wrong password return the same 401 message, and an unknown user still costs one full hash check, so timing does not reveal valid usernames.
+- **Brute-force protection:** register and refresh use a fixed-window rate limit per IP. Login counts failed attempts per IP and returns 429 after the limit. The counter is in memory; with several API instances it should move to Redis.
 - **Usernames:** unique without regard to case, through a `normalized_username` column with a unique index.
 - **Images:** stored as `bytea` in PostgreSQL, as the specification requires.

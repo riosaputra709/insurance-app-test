@@ -37,5 +37,9 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         b.HasIndex(x => x.UserId);
 
         b.Ignore(x => x.IsRevoked);
+
+        // Optimistic concurrency on PostgreSQL's xmin system column: two parallel refreshes
+        // of the same token cannot both succeed. No real column is added.
+        b.Property<uint>("Version").IsRowVersion();
     }
 }
