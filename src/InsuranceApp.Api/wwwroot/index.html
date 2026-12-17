@@ -4,9 +4,90 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Insurance Application Dashboard</title>
+  <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
-  <h1>Insurance Application Dashboard</h1>
-  <p>Dashboard comes in a later step.</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Insurance Application Dashboard</h1>
+      <a class="api-link" href="/swagger">API docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="summary-title">
+      <h2 id="summary-title" class="visually-hidden">Summary</h2>
+      <div id="summary-error" class="alert" role="alert" hidden></div>
+      <ul class="cards" id="cards" aria-busy="true">
+        <li class="card card-total"><span class="card-label">Total</span><span class="card-value" data-key="total">–</span></li>
+        <li class="card card-submitted"><span class="card-label">Submitted</span><span class="card-value" data-key="submitted">–</span></li>
+        <li class="card card-underwriting"><span class="card-label">Underwriting</span><span class="card-value" data-key="underwriting">–</span></li>
+        <li class="card card-approved"><span class="card-label">Approved</span><span class="card-value" data-key="approved">–</span></li>
+        <li class="card card-rejected"><span class="card-label">Rejected</span><span class="card-value" data-key="rejected">–</span></li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="table-title">
+      <div class="toolbar">
+        <h2 id="table-title">Applications</h2>
+        <div class="filters">
+          <label for="status-filter">Status</label>
+          <select id="status-filter">
+            <option value="">All</option>
+            <option>Submitted</option>
+            <option>Underwriting</option>
+            <option>Approved</option>
+            <option>Rejected</option>
+          </select>
+          <button type="button" id="refresh" class="btn">Refresh</button>
+        </div>
+      </div>
+
+      <div id="table-error" class="alert" role="alert" hidden>
+        <span id="table-error-text"></span>
+        <button type="button" class="btn btn-small" id="retry">Try again</button>
+      </div>
+
+      <div class="table-wrap" id="table-wrap">
+        <div class="loading" id="loading" hidden>
+          <span class="spinner" aria-hidden="true"></span><span>Loading applications…</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Application No.</th>
+              <th scope="col">Customer Name</th>
+              <th scope="col">Product Code</th>
+              <th scope="col" class="num">Premium</th>
+              <th scope="col">Status</th>
+              <th scope="col" aria-sort="descending" id="created-header">
+                <button type="button" id="sort-created" class="sort-btn">
+                  Created Date <span class="sort-icon" aria-hidden="true">▼</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No applications match the selected filter.</p>
+      </div>
+
+      <div class="pager">
+        <div class="pager-left">
+          <label for="page-size">Page size</label>
+          <select id="page-size">
+            <option>10</option>
+            <option>20</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+          <span id="range" class="range" aria-live="polite"></span>
+        </div>
+        <nav class="pages" id="pages" aria-label="Pagination"></nav>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/dashboard.js"></script>
 </body>
 </html>

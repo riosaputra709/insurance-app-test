@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using InsuranceApp.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -40,7 +41,9 @@ public static class SecurityExtensions
                 };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(o =>
+            o.AddPolicy(DashboardAccessRequirement.PolicyName, p => p.AddRequirements(new DashboardAccessRequirement())));
+        services.AddSingleton<IAuthorizationHandler, DashboardAccessHandler>();
         return services;
     }
 

@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\InsuranceApp.Application\InsuranceApp.Application.csproj" />
     <ProjectReference Include="..\..\src\InsuranceApp.Domain\InsuranceApp.Domain.csproj" />
     <ProjectReference Include="..\..\src\InsuranceApp.Infrastructure\InsuranceApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\InsuranceApp.Api\InsuranceApp.Api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using FluentValidation;
 using InsuranceApp.Application.Applications;
 using InsuranceApp.Application.Auth;
+using InsuranceApp.Application.Dashboard;
 using InsuranceApp.Application.Images;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IApplicationService, ApplicationService>();
         services.AddScoped<IImageService, ImageService>();
+        services.AddScoped<IDashboardService, DashboardService>();
         return services;
     }
 }

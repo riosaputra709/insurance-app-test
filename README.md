@@ -60,6 +60,20 @@ Change settings in `.env` and restart the containers. No image rebuild is needed
 
    Swagger: http://localhost:5041/swagger
 
+## Dashboard
+
+Open http://localhost:5041/ (or http://localhost:8080/ with Docker Compose). No login is needed.
+
+- Summary cards: total, Submitted, Underwriting, Approved, Rejected (zeros when there is no data).
+- Table: Application Number, Customer Name, Product Code, Premium, Status, Created Date.
+- Status filter, page size (10/20/50/100), page navigation, Created Date sort (newest first by default).
+- Loading indicator, error message with "Try again", and an empty-result message.
+- Responsive: cards stack and the table scrolls horizontally on small screens.
+- Filter, page, page size and sort are kept in the URL, so a view can be bookmarked or reloaded.
+
+The page is plain HTML, CSS and JavaScript in `src/InsuranceApp.Api/wwwroot`, served by the API itself.
+All data comes from `/api/dashboard/*`; nothing is hardcoded.
+
 ## Reviewer login
 
 On first start the API creates an admin account from `Seed:AdminUsername` and `Seed:AdminPassword`
@@ -89,6 +103,8 @@ New accounts from `POST /api/auth/register` get the `User` role.
 | 11 | GET | `/api/applications/{id}/images` | Access token | 200 | 401, 404 |
 | 12 | GET | `/api/images/{imageId}` | Access token | 200 (image bytes) | 401, 404 |
 | 13 | DELETE | `/api/images/{imageId}` | Access token | 204 | 401, 404 |
+| – | GET | `/api/dashboard/summary` | Anonymous or Admin | 200 | 403 (signed-in non-admin) |
+| – | GET | `/api/dashboard/applications` | Anonymous or Admin | 200 | 400, 403 (signed-in non-admin) |
 
 `GET /api/applications` query parameters: `page` (default 1), `pageSize` (1–100, default 10),
 `status` (`Submitted`, `Underwriting`, `Approved`, `Rejected`), `sort` (`createdAt desc` default, or `createdAt asc`).
@@ -152,6 +168,7 @@ The specification leaves some points open. These are the choices made here:
 - **Update order:** a missing application returns 404 before the body is validated. Invalid data or an invalid status change returns 400 and changes nothing.
 - **Duplicate application numbers:** checked before saving (409). The unique index also catches two requests that race; that case also returns 409.
 - **Paging:** rows with the same `created_at` are ordered by `id`, so pages never overlap.
+- **Dashboard access (hybrid):** the specification says the dashboard needs no login (section 5), and also that a newly registered user gets 403 on `/api/dashboard/summary` (section 1.1). Both hold here: a request **without** a token is allowed (the public dashboard), a request with an **Admin** token is allowed, and a request with any other signed-in user's token gets 403. The dashboard has its own read-only list endpoint, `/api/dashboard/applications`, because `/api/applications` needs a token.
 - **Usernames:** unique without regard to case, through a `normalized_username` column with a unique index.
 - **Images:** stored as `bytea` in PostgreSQL, as the specification requires, with file name, content type, size and upload time.
 - **Image type check:** the type comes from the file content (JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`), not from the client's Content-Type. The extension must be `.jpg`, `.jpeg` or `.png` and must match the content; a PNG named `.jpg` is refused.
