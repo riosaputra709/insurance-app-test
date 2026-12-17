@@ -3,11 +3,12 @@
 Secured REST API and web dashboard for insurance applications.
 Built with ASP.NET Core (.NET 9) and PostgreSQL.
 
-> Status: work in progress. This README grows with each feature.
-
 ## Architecture
 
+![Architecture](docs/architecture.svg)
+
 Clean Architecture, four layers. Dependencies point inward only.
+Details, request flows (login, refresh, image upload), data model and deployment: [docs/architecture.md](docs/architecture.md).
 
 ```
 src/

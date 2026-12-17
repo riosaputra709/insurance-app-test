@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 770" width="1160" height="770" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .layer { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 11px; fill: #475569; }
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1; }
+      .name { font-size: 12.5px; font-weight: 600; fill: #0f172a; }
+      .note { font-size: 11px; fill: #475569; }
+      .edge { stroke: #334155; stroke-width: 1.6; fill: none; }
+      .dashed { stroke-dasharray: 6 4; }
+      .label { font-size: 11px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="770" fill="#f8fafc"/>
+  <text x="20" y="34" class="title">Insurance Application Management System — architecture</text>
+  <text x="20" y="54" class="sub">ASP.NET Core (.NET 9) · Clean Architecture · PostgreSQL · dependencies point inward: Api → Application → Domain, Infrastructure → Application</text>
+
+  <!-- Clients -->
+  <text x="20" y="112" class="layer">Clients</text>
+  <rect x="20" y="125" width="200" height="74" rx="8" class="box"/>
+  <text x="120" y="152" text-anchor="middle" class="name">Browser</text>
+  <text x="120" y="170" text-anchor="middle" class="note">Dashboard page (HTML/JS)</text>
+  <text x="120" y="186" text-anchor="middle" class="note">no login needed</text>
+
+  <rect x="20" y="225" width="200" height="74" rx="8" class="box"/>
+  <text x="120" y="252" text-anchor="middle" class="name">API client / Swagger UI</text>
+  <text x="120" y="270" text-anchor="middle" class="note">JSON + Bearer access token</text>
+  <text x="120" y="286" text-anchor="middle" class="note">multipart for image upload</text>
+
+  <!-- Process boundary -->
+  <rect x="250" y="72" width="900" height="548" rx="12" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="8 5"/>
+  <text x="264" y="92" class="sub">Docker container / one process: InsuranceApp.Api</text>
+
+  <!-- Api layer -->
+  <rect x="264" y="100" width="872" height="190" rx="10" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="280" y="122" class="layer">InsuranceApp.Api</text>
+  <text x="410" y="122" class="sub">presentation: HTTP pipeline, controllers, Swagger, static dashboard</text>
+
+  <g>
+    <rect x="280" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="346" y="156" text-anchor="middle" class="name">Exception handler</text>
+    <text x="346" y="173" text-anchor="middle" class="note">→ ProblemDetails</text>
+
+    <rect x="422" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="488" y="156" text-anchor="middle" class="name">Serilog</text>
+    <text x="488" y="173" text-anchor="middle" class="note">request logging</text>
+
+    <rect x="564" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="630" y="156" text-anchor="middle" class="name">Static files</text>
+    <text x="630" y="173" text-anchor="middle" class="note">wwwroot dashboard</text>
+
+    <rect x="706" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="772" y="156" text-anchor="middle" class="name">Rate limiter</text>
+    <text x="772" y="173" text-anchor="middle" class="note">register, refresh</text>
+
+    <rect x="848" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="914" y="156" text-anchor="middle" class="name">JWT bearer</text>
+    <text x="914" y="173" text-anchor="middle" class="note">authentication</text>
+
+    <rect x="990" y="134" width="132" height="52" rx="6" class="box"/>
+    <text x="1056" y="156" text-anchor="middle" class="name">Authorization</text>
+    <text x="1056" y="173" text-anchor="middle" class="note">[Authorize], dashboard</text>
+
+    <path d="M412,160 H422 M554,160 H564 M696,160 H706 M838,160 H848 M980,160 H990" class="edge" marker-end="url(#arrow)"/>
+  </g>
+
+  <g>
+    <rect x="280" y="204" width="200" height="70" rx="6" class="box"/>
+    <text x="380" y="231" text-anchor="middle" class="name">AuthController</text>
+    <text x="380" y="249" text-anchor="middle" class="note">/api/auth/register · login</text>
+    <text x="380" y="263" text-anchor="middle" class="note">refresh · logout</text>
+
+    <rect x="494" y="204" width="200" height="70" rx="6" class="box"/>
+    <text x="594" y="231" text-anchor="middle" class="name">ApplicationsController</text>
+    <text x="594" y="249" text-anchor="middle" class="note">/api/applications</text>
+    <text x="594" y="263" text-anchor="middle" class="note">CRUD, paging, filter, sort</text>
+
+    <rect x="708" y="204" width="200" height="70" rx="6" class="box"/>
+    <text x="808" y="231" text-anchor="middle" class="name">ImagesController</text>
+    <text x="808" y="249" text-anchor="middle" class="note">/api/applications/{id}/images</text>
+    <text x="808" y="263" text-anchor="middle" class="note">/api/images/{imageId}</text>
+
+    <rect x="922" y="204" width="200" height="70" rx="6" class="box"/>
+    <text x="1022" y="231" text-anchor="middle" class="name">DashboardController</text>
+    <text x="1022" y="249" text-anchor="middle" class="note">/api/dashboard/summary</text>
+    <text x="1022" y="263" text-anchor="middle" class="note">/api/dashboard/applications</text>
+  </g>
+
+  <!-- Application layer -->
+  <rect x="264" y="310" width="580" height="150" rx="10" fill="#dcfce7" stroke="#86efac"/>
+  <text x="280" y="332" class="layer">InsuranceApp.Application</text>
+  <text x="470" y="332" class="sub">use cases, validation, ports</text>
+
+  <rect x="280" y="344" width="130" height="40" rx="6" class="box"/>
+  <text x="345" y="369" text-anchor="middle" class="name">AuthService</text>
+  <rect x="420" y="344" width="130" height="40" rx="6" class="box"/>
+  <text x="485" y="369" text-anchor="middle" class="name">ApplicationService</text>
+  <rect x="560" y="344" width="130" height="40" rx="6" class="box"/>
+  <text x="625" y="369" text-anchor="middle" class="name">ImageService</text>
+  <rect x="700" y="344" width="130" height="40" rx="6" class="box"/>
+  <text x="765" y="369" text-anchor="middle" class="name">DashboardService</text>
+
+  <rect x="280" y="396" width="170" height="52" rx="6" class="box"/>
+  <text x="365" y="418" text-anchor="middle" class="name">FluentValidation</text>
+  <text x="365" y="435" text-anchor="middle" class="note">request validators</text>
+  <rect x="460" y="396" width="160" height="52" rx="6" class="box"/>
+  <text x="540" y="418" text-anchor="middle" class="name">Result / Error</text>
+  <text x="540" y="435" text-anchor="middle" class="note">mapped to HTTP status</text>
+  <rect x="630" y="396" width="200" height="52" rx="6" class="box"/>
+  <text x="730" y="418" text-anchor="middle" class="name">Abstractions (ports)</text>
+  <text x="730" y="435" text-anchor="middle" class="note">IAppDbContext, ITokenService …</text>
+
+  <!-- Domain layer -->
+  <rect x="264" y="480" width="580" height="126" rx="10" fill="#fef9c3" stroke="#fde047"/>
+  <text x="280" y="502" class="layer">InsuranceApp.Domain</text>
+  <text x="440" y="502" class="sub">entities and business rules, no dependencies</text>
+
+  <rect x="280" y="514" width="140" height="74" rx="6" class="box"/>
+  <text x="350" y="540" text-anchor="middle" class="name">InsuranceApplication</text>
+  <text x="350" y="558" text-anchor="middle" class="note">status transitions</text>
+  <text x="350" y="573" text-anchor="middle" class="note">Submitted → … → final</text>
+  <rect x="430" y="514" width="130" height="74" rx="6" class="box"/>
+  <text x="495" y="540" text-anchor="middle" class="name">ApplicationImage</text>
+  <text x="495" y="558" text-anchor="middle" class="note">bytes + metadata</text>
+  <rect x="570" y="514" width="120" height="74" rx="6" class="box"/>
+  <text x="630" y="540" text-anchor="middle" class="name">User</text>
+  <text x="630" y="558" text-anchor="middle" class="note">role: User / Admin</text>
+  <rect x="700" y="514" width="130" height="74" rx="6" class="box"/>
+  <text x="765" y="540" text-anchor="middle" class="name">RefreshToken</text>
+  <text x="765" y="558" text-anchor="middle" class="note">hash, expiry,</text>
+  <text x="765" y="573" text-anchor="middle" class="note">rotation, revoke</text>
+
+  <!-- Infrastructure layer -->
+  <rect x="864" y="310" width="272" height="296" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+  <text x="880" y="332" class="layer">InsuranceApp.Infrastructure</text>
+  <text x="880" y="348" class="sub">adapters for the Application ports</text>
+
+  <rect x="880" y="358" width="240" height="40" rx="6" class="box"/>
+  <text x="1000" y="383" text-anchor="middle" class="name">AppDbContext · EF Core + Npgsql</text>
+  <rect x="880" y="406" width="240" height="40" rx="6" class="box"/>
+  <text x="1000" y="431" text-anchor="middle" class="name">JwtTokenService · HS256, at+jwt</text>
+  <rect x="880" y="454" width="240" height="40" rx="6" class="box"/>
+  <text x="1000" y="479" text-anchor="middle" class="name">PasswordHasher · PBKDF2</text>
+  <rect x="880" y="502" width="240" height="40" rx="6" class="box"/>
+  <text x="1000" y="527" text-anchor="middle" class="name">Failed-login tracker (memory)</text>
+  <rect x="880" y="550" width="240" height="40" rx="6" class="box"/>
+  <text x="1000" y="575" text-anchor="middle" class="name">DatabaseInitializer · migrate, seed</text>
+
+  <!-- PostgreSQL -->
+  <g>
+    <path d="M864,662 a136,16 0 0 0 272,0 v76 a136,16 0 0 1 -272,0 z" fill="#e2e8f0" stroke="#64748b"/>
+    <ellipse cx="1000" cy="662" rx="136" ry="16" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="1000" y="700" text-anchor="middle" class="name">PostgreSQL 17</text>
+    <text x="1000" y="717" text-anchor="middle" class="note">insurance_applications · users · refresh_tokens</text>
+    <text x="1000" y="732" text-anchor="middle" class="note">application_images (image_data bytea)</text>
+  </g>
+
+  <!-- Configuration and tests -->
+  <rect x="20" y="652" width="400" height="96" rx="8" class="box"/>
+  <text x="36" y="676" class="name">Configuration</text>
+  <text x="36" y="696" class="note">appsettings.json + appsettings.{Development|Staging|Production}.json</text>
+  <text x="36" y="713" class="note">secrets from environment variables / .env / user-secrets:</text>
+  <text x="36" y="730" class="note">ConnectionStrings__Default, Jwt__SigningKey (never in git)</text>
+
+  <rect x="440" y="652" width="404" height="96" rx="8" class="box"/>
+  <text x="456" y="676" class="name">Tests</text>
+  <text x="456" y="696" class="note">UnitTests: domain rules, services, validators (EF InMemory)</text>
+  <text x="456" y="713" class="note">IntegrationTests: WebApplicationFactory + real HTTP pipeline</text>
+  <text x="456" y="730" class="note">against PostgreSQL in Testcontainers</text>
+
+  <!-- Edges -->
+  <path d="M220,162 H264" class="edge" marker-end="url(#arrow)"/>
+  <text x="226" y="154" class="label">HTTP</text>
+  <path d="M220,262 H264" class="edge" marker-end="url(#arrow)"/>
+  <text x="226" y="254" class="label">HTTP</text>
+
+  <path d="M554,290 V310" class="edge" marker-end="url(#arrow)"/>
+  <path d="M554,460 V480" class="edge" marker-end="url(#arrow)"/>
+
+  <path d="M864,422 H846" class="edge dashed" marker-end="url(#arrow)"/>
+  <path d="M864,560 H846" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="855" y="600" class="label" text-anchor="middle">uses</text>
+  <text x="842" y="306" class="label" text-anchor="middle">implements</text>
+
+  <path d="M1000,606 V644" class="edge" marker-end="url(#arrow)"/>
+  <text x="1008" y="630" class="label">SQL via Npgsql</text>
+</svg>
