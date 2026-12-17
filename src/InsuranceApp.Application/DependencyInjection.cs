@@ -1,6 +1,7 @@
 using FluentValidation;
 using InsuranceApp.Application.Applications;
 using InsuranceApp.Application.Auth;
+using InsuranceApp.Application.Images;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace InsuranceApp.Application;
@@ -12,6 +13,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IApplicationService, ApplicationService>();
+        services.AddScoped<IImageService, ImageService>();
         return services;
     }
 }

@@ -85,10 +85,20 @@ New accounts from `POST /api/auth/register` get the `User` role.
 | 7 | GET | `/api/applications/{id}` | Access token | 200 | 401, 404 |
 | 8 | PUT | `/api/applications/{id}` | Access token | 200 | 400, 401, 404, 409 |
 | 9 | DELETE | `/api/applications/{id}` | Access token | 204 | 401, 404 |
+| 10 | POST | `/api/applications/{id}/images` | Access token | 201 | 400, 401, 404, 413 |
+| 11 | GET | `/api/applications/{id}/images` | Access token | 200 | 401, 404 |
+| 12 | GET | `/api/images/{imageId}` | Access token | 200 (image bytes) | 401, 404 |
+| 13 | DELETE | `/api/images/{imageId}` | Access token | 204 | 401, 404 |
 
 `GET /api/applications` query parameters: `page` (default 1), `pageSize` (1–100, default 10),
 `status` (`Submitted`, `Underwriting`, `Approved`, `Rejected`), `sort` (`createdAt desc` default, or `createdAt asc`).
 Response: `{ "data": [...], "page": 1, "pageSize": 10, "totalCount": 25, "totalPages": 3 }`.
+
+Image upload: `multipart/form-data` with the file in the field `file`. Example:
+
+```powershell
+curl.exe -H "Authorization: Bearer <token>" -F "file=@ktp.jpg" http://localhost:5041/api/applications/<id>/images
+```
 
 All errors use RFC 7807 ProblemDetails. Validation errors have an `errors` object keyed by field name.
 
@@ -143,4 +153,8 @@ The specification leaves some points open. These are the choices made here:
 - **Duplicate application numbers:** checked before saving (409). The unique index also catches two requests that race; that case also returns 409.
 - **Paging:** rows with the same `created_at` are ordered by `id`, so pages never overlap.
 - **Usernames:** unique without regard to case, through a `normalized_username` column with a unique index.
-- **Images:** stored as `bytea` in PostgreSQL, as the specification requires.
+- **Images:** stored as `bytea` in PostgreSQL, as the specification requires, with file name, content type, size and upload time.
+- **Image type check:** the type comes from the file content (JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`), not from the client's Content-Type. The extension must be `.jpg`, `.jpeg` or `.png` and must match the content; a PNG named `.jpg` is refused.
+- **Image size:** files over 5 MB return 413. Requests whose Content-Length is over the limit are refused with 413 before the body is read. The real byte count is checked too, so a wrong declared length cannot get past the limit.
+- **Image list** returns metadata only; the `bytea` column is not read. Image content is served with `X-Content-Type-Options: nosniff` and the sanitized original file name.
+- **Deleting an application** deletes its images (`ON DELETE CASCADE`).

@@ -4,6 +4,7 @@ using InsuranceApp.Infrastructure;
 using InsuranceApp.Infrastructure.Persistence;
 using InsuranceApp.Infrastructure.Security;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -21,6 +22,14 @@ builder.Services
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
+builder.Services.Configure<ApiBehaviorOptions>(o =>
+{
+    // ProblemDetails "type" and "title" for status codes MVC does not map by default.
+    o.ClientErrorMapping[StatusCodes.Status413PayloadTooLarge] = new ClientErrorData
+        { Title = "Payload Too Large", Link = "https://tools.ietf.org/html/rfc9110#section-15.5.14" };
+    o.ClientErrorMapping[StatusCodes.Status429TooManyRequests] = new ClientErrorData
+        { Title = "Too Many Requests", Link = "https://tools.ietf.org/html/rfc6585#section-4" };
+});
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
